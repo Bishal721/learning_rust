@@ -16,7 +16,7 @@ fn get_guess() -> i32 {
     }
 }
 
-fn main() {
+pub fn guess() {
     println!("Welcome to Guess Num game <->");
     print!("Please Enter your name: ");
     let mut name = String::new();

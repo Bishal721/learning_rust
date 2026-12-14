@@ -1,10 +1,9 @@
-
 use std::env;
-use std::io::{stdin, stdout, Write};
+use std::io::{ stdin, stdout, Write };
 use std::path::Path;
-use std::process::{Child, Command, Stdio};
+use std::process::{ Child, Command, Stdio };
 
-fn main() {
+pub fn shell() {
     loop {
         print!("> ");
         stdout().flush().unwrap();
@@ -44,7 +43,10 @@ fn main() {
                         break;
                     }
 
-                    let new_dir = args.peekable().peek().map_or("/", |x| *x);
+                    let new_dir = args
+                        .peekable()
+                        .peek()
+                        .map_or("/", |x| *x);
 
                     if let Err(e) = env::set_current_dir(Path::new(new_dir)) {
                         eprintln!("cd: {}", e);
@@ -53,15 +55,14 @@ fn main() {
                     previous_command = None;
                 }
 
-                "exit" => return,
+                "exit" => {
+                    return;
+                }
 
                 command => {
-                    let stdin = previous_command.map_or(
-                        Stdio::inherit(),
-                        |output: Child| {
-                            Stdio::from(output.stdout.unwrap())
-                        },
-                    );
+                    let stdin = previous_command.map_or(Stdio::inherit(), |output: Child| {
+                        Stdio::from(output.stdout.unwrap())
+                    });
 
                     let stdout = if commands.peek().is_some() {
                         Stdio::piped()
@@ -69,12 +70,7 @@ fn main() {
                         Stdio::inherit()
                     };
 
-                    match Command::new(command)
-                        .args(args)
-                        .stdin(stdin)
-                        .stdout(stdout)
-                        .spawn()
-                    {
+                    match Command::new(command).args(args).stdin(stdin).stdout(stdout).spawn() {
                         Ok(output) => {
                             previous_command = Some(output);
                         }

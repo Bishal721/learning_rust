@@ -56,7 +56,7 @@ fn div () -> f32 {
     }
     num1 / num2
 }
-fn main() {
+pub fn calculator() {
     loop {
         println!("==================CLI-CALCULATOR=========================");
         println!("Please select options below: ");
